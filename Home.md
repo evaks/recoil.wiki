@@ -62,4 +62,3 @@ A = lift(function (b) {
 ```
 You can use either the b, or B.get() to get the value although using b seems functionally more clean in practice B.get() can work better for large function since you have to maintain the order of the parameters passed and scroll down to the bottom to find out what exactly B is.
 
-## Where to start
