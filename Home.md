@@ -7,24 +7,24 @@ to build it use the recoil-build repository it includes closure and recoil. It d
 
 ## What is different to normal FRP
 ### Built in bidirectionality 
-Recoil supports bidirectional behaviors built into the engine, I this allows the engine to control the flow of through the system better. I believe bidirectional behaviors allow for better abstraction of data types an a better way of thinking behaviors. The program is simply a view on data. A widget gets a behavior and its job is either set or display that data. It provides a cleaner method than dealing with output and input events which seem to lead to state driven code even outside the widget.
+Recoil supports bidirectional behaviours built into the engine, I this allows the engine to control the flow of through the system better. I believe bidirectional behaviours allow for better abstraction of data types an a better way of thinking behaviours. The program is simply a view on data. A widget gets a behaviour and its job is either set or display that data. It provides a cleaner method than dealing with output and input events which seem to lead to state driven code even outside the widget.
 
 ### Transactions
-Behaviors and events change inside a transaction. Nothing gets propagated until that transaction has completed.
+Behaviours and events change inside a transaction. Nothing gets propagated until that transaction has completed.
 
 Here is an example where this is useful.
 
-C is behavior that depends on A and B
+C is behaviour that depends on A and B
 A and B are both updated on the server and sent to the client
 However if set either A or B first then C is temporarily in an inconsistent state resulting in errors, however if A and B are set in a transaction then neither propagates until both are done. 
 
 ### Built in errors
-Every Behavior has meta data that comes with errors and a ready state, not although events implement this it really doesn't make sense for events so they are always ready and have no errors, although the events themselves can be errors.
+Every Behaviour has meta data that comes with errors and a ready state, not although events implement this it really doesn't make sense for events so they are always ready and have no errors, although the events themselves can be errors.
 
 This means the system can handle the errors itself no more prefixing each function with ``if (!isGood())``, not ready and errors will be propagated automatically.  You can do it yourself in the rare cases in which this is necessary using ``metaLiftB``.
 
 ### Different Events
-In systems I have seen behaviors are events with states, in recoil events list of values that loose there state.
+In systems I have seen behaviours are events with states, in recoil events list of values that loose there state.
 
 The reason they are a list of values is because of transactions, since an event may fire multiple times in a transaction.
 
@@ -44,11 +44,18 @@ C = frp.lift(function (a, b) {
        b.forEach(...)
     });
 ```
-Also you may note you can combine events and behaviors in lift, there is no need to use valueNow (unsafeMetaGet in recoil) which effectively breaks the dependency tree in the FRP engine.
- 
-Note I have not needed events yet, so they are largely untested. 
+Also you may note you can combine events and behaviours in lift, there is no need to use valueNow (unsafeMetaGet in recoil) which effectively breaks the dependency tree in the FRP engine.
+#### Events are used less
+Because of the bidirectionality of behaviours the is usually no need to send an event, you simply set value of the behaviour.
+```javascript
+goog.event.listen(input, "change", function () {
+    frp.accessTrans(function () {
+       valueB.set(input.value)
+    , valueB)});
+```
+_I have not needed events yet, so they are largely untested._
 ### Stricter enforcement of dependencies
-The system will error if you try to access a behavior that you are not meant to for example:
+The system will error if you try to access a behaviour that you are not meant to for example:
 ```javascript
 A = frp.lift(function () {
    return B.get();
