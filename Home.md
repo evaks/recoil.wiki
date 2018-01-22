@@ -18,7 +18,7 @@ C is behavior that depends on A and B
 A and B are both updated on the server and sent to the client
 However if set either A or B first then C is temporarily in an inconsistent state resulting in errors, however if A and B are set in a transaction then neither propagates until both are done. 
 
-### built in errors
+### Built in errors
 Every Behavior has meta data that comes with errors and a ready state, not although events implement this it really doesn't make sense for events so they are always ready and have no errors, although the events themselves can be errors.
 
 This means the system can handle the errors itself no more prefixing each function with if (!isGood()), not ready and errors will be propagated automatically.  You can do it yourself in the rare cases in which this is necessary using metaLiftB.
@@ -30,7 +30,7 @@ The reason they are a list of values is because of transactions, since an event 
 
 This design leads no need for merge or map operations, the lift operation is enough. This greatly simplifies the code. Take for example merge, when you call merge you have no way of knowing what source the event came from, although they may be of different types so you end up having tag each event and place a in the map function afterwards.
 
-```
+```javascript
 C = merge(tag("a",A), tag("b", B))
     .map(function (e) {
         if (e.tag === "a") ...
@@ -38,7 +38,7 @@ C = merge(tag("a",A), tag("b", B))
     })
 ```
 however with a lift you can directly get the source of the event
-```
+```javascript
 C = lift(function (a, b) {
        a.forEach(...)
        b.forEach(...)
@@ -49,13 +49,13 @@ Also you may note you can combine events and behaviors in lift, there is no need
 Note I have not needed events yet, so they are largely untested. 
 ### Stricter enforcement of dependencies
 The system will error if you try to access a behavior that you are not meant to for example:
-```
+```javascript
 A = lift(function () {
    return B.get();
 })
 ```
 this is invalid since you have not specified by as a provider the correct way is:
-```
+```javascript
 A = lift(function (b) {
    return B.get();
 },B)
